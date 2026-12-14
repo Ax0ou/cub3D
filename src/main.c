@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aalvarad <aalvarad@student.42lausanne.ch>  +#+  +:+       +#+        */
+/*   By: dbomfim- <dbomfim-@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 12:00:00 by aalvarad          #+#    #+#             */
-/*   Updated: 2026/10/15 12:00:00 by aalvarad         ###   ########.fr       */
+/*   Updated: 2026/12/14 12:00:00 by dbomfim-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 **   1. check argc == 2 and that argv[1] ends with ".cub"
 **   2. parse_scene()  -> fills game.scene, or prints "Error\n..." and fails
 **   3. init_player()  -> converts scene.spawn_* into player pos/dir/plane
-**   4. init_graphics() + load_textures() -> window, frame image, 4 textures
+**   4. init_graphics() -> 4 textures (load_textures), window, frame image
 **   5. setup_hooks()  -> keys, red cross, game_loop
 **   6. mlx_loop()     -> never returns: we leave through on_close()
 */
@@ -38,7 +38,7 @@ int	main(int argc, char **argv)
 		return (1);
 	}
 	init_player(&game);
-	if (!init_graphics(&game) || !load_textures(&game))
+	if (!init_graphics(&game))
 		exit_error(&game, "could not initialise graphics");
 	setup_hooks(&game);
 	mlx_loop(game.mlx);

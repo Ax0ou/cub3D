@@ -6,7 +6,7 @@
 /*   By: dbomfim- <dbomfim-@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 12:00:00 by aalvarad          #+#    #+#             */
-/*   Updated: 2026/10/28 15:52:58 by dbomfim-         ###   ########.fr       */
+/*   Updated: 2026/12/14 12:00:00 by dbomfim-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,12 +31,16 @@ void	put_pixel(t_image *image, int x, int y, int color)
 
 /*
 ** get_texture_pixel — reads the color of one texel of a texture.
-** TODO (issue: render / textures)  same address formula as put_pixel
+** Same address formula as put_pixel, but we read instead of write.
+** Outside the texture -> 0 (black), never a read outside the buffer.
 */
 int	get_texture_pixel(t_image *texture, int x, int y)
 {
-	(void)texture;
-	(void)x;
-	(void)y;
-	return (0);
+	char	*src;
+
+	if (x < 0 || y < 0 || x >= texture->width || y >= texture->height)
+		return (0);
+	src = texture->addr + y * texture->line_length
+		+ x * (texture->bits_per_pixel / 8);
+	return (*(unsigned int *)src);
 }
