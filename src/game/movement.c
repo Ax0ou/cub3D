@@ -46,16 +46,36 @@ void	move_player(t_game *game, double dx, double dy)
 }
 
 /*
-** rotate_player — rotates dir AND plane by angle (radians).
-** TODO (issue: game / movement)
+** rotate_vec — rotates v by the angle whose cos / sin are given.
 **   rotation matrix:  x' = x * cos(a) - y * sin(a)
 **                     y' = x * sin(a) + y * cos(a)
-**   save the old x before computing y!
+** The old x is saved first: y' needs the x from BEFORE the rotation.
+*/
+static void	rotate_vec(t_vec *v, double cos_a, double sin_a)
+{
+	double	old_x;
+
+	old_x = v->x;
+	v->x = v->x * cos_a - v->y * sin_a;
+	v->y = old_x * sin_a + v->y * cos_a;
+}
+
+/*
+** rotate_player — rotates dir AND plane by angle (radians).
+** Both turn by the same angle, so plane stays perpendicular to dir and
+** keeps its length: the field of view never changes.
+** y grows DOWNWARDS, so a positive angle turns clockwise on the map
+** (north -> east): to the RIGHT.
 */
 void	rotate_player(t_game *game, double angle)
 {
-	(void)game;
-	(void)angle;
+	double	cos_a;
+	double	sin_a;
+
+	cos_a = cos(angle);
+	sin_a = sin(angle);
+	rotate_vec(&game->player.dir, cos_a, sin_a);
+	rotate_vec(&game->player.plane, cos_a, sin_a);
 }
 
 /*
@@ -64,9 +84,8 @@ void	rotate_player(t_game *game, double angle)
 **   strafe right       : along (-dir.y, dir.x), dir turned 90 degrees to
 **                        the right (same direction as plane, see DV-05);
 **                        strafe left is the opposite
+**   turn right / left  : rotate_player(+ROT_SPEED / -ROT_SPEED)
 ** Each key is an independent "if": several keys held = moves added.
-** TODO (issue: game / rotation)
-**   turn    : rotate_player(+/- ROT_SPEED)
 */
 void	update_player(t_game *game)
 {
@@ -83,4 +102,8 @@ void	update_player(t_game *game)
 		move_player(game, -p->dir.y * MOVE_SPEED, p->dir.x * MOVE_SPEED);
 	if (keys->strafe_left)
 		move_player(game, p->dir.y * MOVE_SPEED, -p->dir.x * MOVE_SPEED);
+	if (keys->turn_right)
+		rotate_player(game, ROT_SPEED);
+	if (keys->turn_left)
+		rotate_player(game, -ROT_SPEED);
 }
