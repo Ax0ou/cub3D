@@ -80,30 +80,35 @@ void	rotate_player(t_game *game, double angle)
 
 /*
 ** update_player — applies every held key, once per frame.
+** frame_time (seconds) turns the speeds per second into this frame's step.
 **   forward / backward : along dir
 **   strafe right       : along (-dir.y, dir.x), dir turned 90 degrees to
 **                        the right (same direction as plane, see DV-05);
 **                        strafe left is the opposite
-**   turn right / left  : rotate_player(+ROT_SPEED / -ROT_SPEED)
+**   turn right / left  : rotate_player(+turn / -turn)
 ** Each key is an independent "if": several keys held = moves added.
 */
-void	update_player(t_game *game)
+void	update_player(t_game *game, double frame_time)
 {
 	t_player	*p;
 	t_keys		*keys;
+	double		step;
+	double		turn;
 
 	p = &game->player;
 	keys = &game->keys;
+	step = MOVE_SPEED * frame_time;
+	turn = ROT_SPEED * frame_time;
 	if (keys->forward)
-		move_player(game, p->dir.x * MOVE_SPEED, p->dir.y * MOVE_SPEED);
+		move_player(game, p->dir.x * step, p->dir.y * step);
 	if (keys->backward)
-		move_player(game, -p->dir.x * MOVE_SPEED, -p->dir.y * MOVE_SPEED);
+		move_player(game, -p->dir.x * step, -p->dir.y * step);
 	if (keys->strafe_right)
-		move_player(game, -p->dir.y * MOVE_SPEED, p->dir.x * MOVE_SPEED);
+		move_player(game, -p->dir.y * step, p->dir.x * step);
 	if (keys->strafe_left)
-		move_player(game, p->dir.y * MOVE_SPEED, -p->dir.x * MOVE_SPEED);
+		move_player(game, p->dir.y * step, -p->dir.x * step);
 	if (keys->turn_right)
-		rotate_player(game, ROT_SPEED);
+		rotate_player(game, turn);
 	if (keys->turn_left)
-		rotate_player(game, -ROT_SPEED);
+		rotate_player(game, -turn);
 }

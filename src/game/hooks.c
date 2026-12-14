@@ -6,7 +6,7 @@
 /*   By: dbomfim- <dbomfim-@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 12:00:00 by aalvarad          #+#    #+#             */
-/*   Updated: 2026/11/09 13:35:22 by dbomfim-         ###   ########.fr       */
+/*   Updated: 2026/12/14 12:00:00 by dbomfim-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,10 +71,23 @@ int	on_close(t_game *game)
 
 /*
 ** game_loop — called by MLX in a loop (mlx_loop_hook), once per frame.
+** frame_time = seconds since the previous frame: the moves are scaled by
+** it, so the speed does not depend on the FPS. The very first frame
+** (last_frame == 0) counts for 0, a frozen one for MAX_FRAME_TIME at most.
 */
 int	game_loop(t_game *game)
 {
-	update_player(game);
+	long	now;
+	double	frame_time;
+
+	now = get_time_ms();
+	frame_time = 0;
+	if (game->last_frame)
+		frame_time = (now - game->last_frame) / 1000.0;
+	if (frame_time > MAX_FRAME_TIME)
+		frame_time = MAX_FRAME_TIME;
+	game->last_frame = now;
+	update_player(game, frame_time);
 	render_frame(game);
 	return (0);
 }

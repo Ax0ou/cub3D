@@ -6,7 +6,7 @@
 /*   By: dbomfim- <dbomfim-@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 12:00:00 by aalvarad          #+#    #+#             */
-/*   Updated: 2026/11/23 12:00:00 by dbomfim-         ###   ########.fr       */
+/*   Updated: 2026/12/14 12:00:00 by dbomfim-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,44 +35,50 @@ void	compute_wall_slice(t_ray *ray)
 }
 
 /*
-** side_color — one plain color per face, until the textures (DV-09).
+** texture_column — which column of the texture this ray shows.
+** wall_x (in [0, 1[) is where the ray hit the wall, measured along the
+** map axis (x grows to the east, y to the south). Looking at a SOUTH or a
+** WEST face, that axis goes from the right to the left of the screen: the
+** texture would be mirrored, so we flip its column.
+** Checked with textures/test/ (letters + arrow): every face reads correctly.
 */
-static int	side_color(t_side side)
+static int	texture_column(t_ray *ray, t_image *texture)
 {
-	if (side == NORTH)
-		return (0xC0392B);
-	if (side == SOUTH)
-		return (0x27AE60);
-	if (side == WEST)
-		return (0x2980B9);
-	return (0xF1C40F);
+	int	tex_x;
+
+	tex_x = (int)(ray->wall_x * texture->width);
+	if (ray->side == SOUTH || ray->side == WEST)
+		tex_x = texture->width - tex_x - 1;
+	return (tex_x);
 }
 
 /*
-** draw_wall_column — draws the wall slice of one screen column.
-** Version 1 (DV-07): a plain color per side (N red, S green, W blue,
-** E yellow).
-** TODO (issue: render / textures)
-**   texture = &game->textures[ray->side]
-**   tex_x = (int)(wall_x * texture->width)
-**   flip tex_x for 2 of the 4 sides, otherwise those textures are mirrored
-**   (tex_x = texture->width - tex_x - 1)
-**   step    = texture->height / (double)line_height
-**   tex_pos = (draw_start - WIN_HEIGHT / 2 + line_height / 2) * step
-**   for y in [draw_start, draw_end]:
-**       tex_y = (int)tex_pos (clamp to height - 1); tex_pos += step
-**       put_pixel(&frame, screen_x, y, get_texture_pixel(texture, tex_x, tex_y))
+** draw_wall_column — draws the textured wall slice of one screen column.
+**   step    : how many texture rows we move for one screen row
+**   tex_pos : texture row of the first drawn pixel. When the wall is taller
+**             than the screen, draw_start was clamped to 0: we start lower
+**             in the texture instead of at its top.
 */
 void	draw_wall_column(t_game *game, t_ray *ray, int screen_x)
 {
-	int	y;
-	int	color;
+	t_image	*texture;
+	int		tex_x;
+	double	step;
+	double	tex_pos;
+	int		y;
 
-	color = side_color(ray->side);
+	texture = &game->textures[ray->side];
+	tex_x = texture_column(ray, texture);
+	step = texture->height / (double)ray->line_height;
+	tex_pos = (ray->draw_start - WIN_HEIGHT / 2 + ray->line_height / 2) * step;
 	y = ray->draw_start;
 	while (y <= ray->draw_end)
 	{
-		put_pixel(&game->frame, screen_x, y, color);
+		if (tex_pos >= texture->height)
+			tex_pos = texture->height - 1;
+		put_pixel(&game->frame, screen_x, y,
+			get_texture_pixel(texture, tex_x, (int)tex_pos));
+		tex_pos += step;
 		y++;
 	}
 }

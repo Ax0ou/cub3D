@@ -60,7 +60,7 @@ Cube3d/
 | `t_player` | `pos`, `dir`, `plane` (plan caméra) | `init_player`, `movement.c` | raycast |
 | `t_ray` | les calculs d'**un** rayon (une colonne) | `raycast.c`, `draw_wall.c` | `draw_wall.c` |
 | `t_keys` | touches enfoncées (0/1) | `hooks.c` | `update_player` |
-| `t_game` | la racine : mlx, fenêtre, frame, textures, scene, player, keys | `main` | tout le monde (`t_game *`) |
+| `t_game` | la racine : mlx, fenêtre, frame, textures, scene, player, keys, `last_frame` (heure de la frame précédente, en ms) | `main` (`last_frame` : `game_loop`) | tout le monde (`t_game *`) |
 
 | Enum | Valeurs |
 |---|---|
@@ -114,6 +114,7 @@ Tout est détaillé en commentaire au-dessus des fonctions de `src/render/raycas
 | D10 | *(à décider au kickoff)* tabulations acceptées comme séparateurs dans les éléments ? | à trancher, puis l'écrire ici |
 | D11 | Couleurs : chiffres uniquement, espaces autour acceptés, **zéros devant acceptés** (`F 0255,0,0` = 255). Refusé : signe `+`/`-`, composante vide (`F ,255,255`), virgule en trop, valeur > 255 | simple à expliquer, et un nombre trop long ne peut pas faire d'overflow (on s'arrête dès que ça dépasse 255) |
 | D12 | Un `.cub` de plus de `MAX_FILE_LINES` (10 000) lignes est refusé : « map file is too big » | sinon un fichier sans fin (`/dev/random` renommé en `.cub`) fait tourner le programme pour toujours |
+| D13 | Vitesses **par seconde** (`MOVE_SPEED` en cases/s, `ROT_SPEED` en rad/s), multipliées par la durée de la frame (`get_time_ms`, `gettimeofday`). Une frame compte au plus `MAX_FRAME_TIME` (0,05 s) | même vitesse quel que soit le FPS (machine rapide / lente, `-O2`) ; après un gel, pas de saut à travers un mur (un pas reste < 1 case) |
 
 ## 6. Correspondance avec le repo de référence (KrolPolski/cube3d)
 
