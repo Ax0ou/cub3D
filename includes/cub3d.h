@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cub3d.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aalvarad <aalvarad@student.42lausanne.ch>  +#+  +:+       +#+        */
+/*   By: dbomfim- <dbomfim-@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 12:00:00 by aalvarad          #+#    #+#             */
-/*   Updated: 2026/10/15 12:00:00 by aalvarad         ###   ########.fr       */
+/*   Updated: 2026/12/14 12:00:00 by dbomfim-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 # include <stdlib.h>
 # include <string.h>
 # include <unistd.h>
+# include <sys/time.h>
 # include "mlx.h"
 # include "libft.h"
 # include "get_next_line.h"
@@ -27,12 +28,20 @@
 
 /* ---------------------------------------------------------------------------
 ** Window & gameplay tuning
+**   MOVE_SPEED     : cells per SECOND, ROT_SPEED : radians per SECOND.
+**                    Multiplied by the time of the frame: same speed on a
+**                    fast or a slow machine.
+**   MAX_FRAME_TIME : a frame never counts for more than this (seconds).
+**                    After a freeze (window dragged...) the player does not
+**                    jump: one step stays far below 1 cell, so it can never
+**                    skip over a wall.
 ** ------------------------------------------------------------------------ */
 # define WIN_WIDTH 1280
 # define WIN_HEIGHT 720
 # define WIN_TITLE "cub3D"
-# define MOVE_SPEED 0.05
-# define ROT_SPEED 0.04
+# define MOVE_SPEED 3.0
+# define ROT_SPEED 2.0
+# define MAX_FRAME_TIME 0.05
 # define FOV_PLANE 0.66
 
 /* ---------------------------------------------------------------------------
@@ -177,6 +186,7 @@ typedef struct s_keys
 /* ---------------------------------------------------------------------------
 ** t_game: the root struct. Only ONE exists (in main), everything else
 ** receives a pointer to it.
+**   last_frame : time of the previous frame in ms (0 = no frame yet)
 ** ------------------------------------------------------------------------ */
 typedef struct s_game
 {
@@ -187,6 +197,7 @@ typedef struct s_game
 	t_scene		scene;
 	t_player	player;
 	t_keys		keys;
+	long		last_frame;
 }	t_game;
 
 /* ================================ PARSING ================================ */
@@ -249,7 +260,7 @@ int			on_close(t_game *game);
 int			game_loop(t_game *game);
 
 /* game/movement.c */
-void		update_player(t_game *game);
+void		update_player(t_game *game, double frame_time);
 void		move_player(t_game *game, double dx, double dy);
 void		rotate_player(t_game *game, double angle);
 
@@ -267,6 +278,9 @@ void		destroy_game(t_game *game);
 int			is_blank_line(char *line);
 char		*skip_spaces(char *str);
 int			is_space(char c);
+
+/* utils/time.c */
+long		get_time_ms(void);
 
 /* platform/display_linux.c OR platform/display_macos.c (chosen by Makefile) */
 void		destroy_display(void *mlx);
